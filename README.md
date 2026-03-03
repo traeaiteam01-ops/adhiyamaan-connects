@@ -1,73 +1,65 @@
-# Welcome to your Lovable project
+## Backend (Express + Prisma)
 
-## Project info
+### Setup
 
-**URL**: https://lovable.dev/projects/978470a9-4ced-4c73-a73a-b7d74a8ec1cd
+1. Create env file:
+   - Copy `.env.example` to `.env` (already created with sensible defaults during setup)
+   - Variables:
+     - `DATABASE_URL`: SQLite path, e.g. `file:./dev.db`
+     - `PORT`: API port (default `4000`)
+     - `JWT_SECRET`: secret for JWT signing
 
-## How can I edit this code?
-
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/978470a9-4ced-4c73-a73a-b7d74a8ec1cd) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
+2. Install deps
+```bash
+cd server
 npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
 ```
 
-**Edit a file directly in GitHub**
+3. DB generate and migrate
+```bash
+npx prisma generate
+npm run prisma:migrate
+```
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+4. Seed (optional)
+```bash
+npm run prisma:seed
+```
 
-**Use GitHub Codespaces**
+5. Run
+```bash
+npm run dev
+# Server: http://localhost:4000
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+### Endpoints
 
-## What technologies are used for this project?
+- Auth (`/api/auth`)
+  - `POST /register` { name, email, password, role?('ALUMNI'|'ADMIN') }
+  - `POST /login` { email, password } → { token, user }
+  - `GET /me` (Bearer token)
 
-This project is built with:
+- Events (`/api/events`)
+  - `GET /` list
+  - `POST /` (auth) { title, description, date, location }
+  - `PUT /:id` (auth)
+  - `DELETE /:id` (auth)
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+- Jobs (`/api/jobs`)
+  - `GET /`
+  - `POST /` (auth) { title, company, location, description, url? }
+  - `PUT /:id` (auth)
+  - `DELETE /:id` (auth)
 
-## How can I deploy this project?
+- News (`/api/news`)
+  - `GET /`
 
-Simply open [Lovable](https://lovable.dev/projects/978470a9-4ced-4c73-a73a-b7d74a8ec1cd) and click on Share -> Publish.
+- Directory (`/api/directory`)
+  - `GET /` (lists alumni `id,name,email`)
 
-## Can I connect a custom domain to my Lovable project?
+### Notes
 
-Yes, you can!
+- CORS is enabled for all origins; restrict in production.
+- Default seed creates admin: `admin@example.com` / `admin123`.
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
